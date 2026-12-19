@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: expense-db
+    environment:
+      POSTGRES_DB: expense_splitter
+      POSTGRES_USER: expense_user
+      POSTGRES_PASSWORD: localdev
+    ports:
+      - "5433:5432"
+    volumes:
+      - expense-data:/var/lib/postgresql/data
+
+volumes:
+  expense-data:
