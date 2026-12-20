@@ -31,3 +31,8 @@ button.danger { background: #fff; color: #b00020; border-color: #b00020; }
 .auth form { flex-direction: column; margin-bottom: .75rem; }
 .auth input { flex: none; }
 .auth button { width: 100%; }
+
+select { font: inherit; padding: .45rem; border-radius: 6px; border: 1px solid #c3cad2; background: #fff; }
+.list.full { width: 100%; }
+.list input[type=checkbox] { flex: none; }
+input.value { flex: none; width: 8rem; }

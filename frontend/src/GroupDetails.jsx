@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import Expenses from './Expenses.jsx'
 
 export default function GroupDetails({ groupId, onBack }) {
   const [group, setGroup] = useState(null)
@@ -63,6 +64,8 @@ export default function GroupDetails({ groupId, onBack }) {
             <button>Add member</button>
           </form>
           </section>
+
+          <Expenses key={group.members.map((m) => m.userId).join()} groupId={groupId} members={group.members} />
 
           <section className="card">
           <h2>Group settings</h2>
