@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -52,6 +53,13 @@ public class Expense {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     @OneToMany(mappedBy = "expense", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<ExpenseSplit> splits = new ArrayList<>();
@@ -68,6 +76,7 @@ public class Expense {
         this.paidBy = paidBy;
         this.splitType = splitType;
         this.expenseDate = expenseDate;
+        this.updatedAt = Instant.now();
     }
 
     public void setSplit(User user, BigDecimal splitAmount, BigDecimal shareValue) {
@@ -78,7 +87,12 @@ public class Expense {
                         () -> splits.add(new ExpenseSplit(this, user, splitAmount, shareValue)));
     }
 
-    public void keepOnlySplitsFor(java.util.Set<Long> userIds) {
+    public boolean involvesOnly(Set<Long> userIds) {
+        return userIds.contains(paidBy.getId())
+                && splits.stream().allMatch(s -> userIds.contains(s.getUser().getId()));
+    }
+
+    public void keepOnlySplitsFor(Set<Long> userIds) {
         splits.removeIf(s -> !userIds.contains(s.getUser().getId()));
     }
 }

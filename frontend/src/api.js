@@ -24,7 +24,9 @@ export async function api(path, { method = 'GET', body } = {}) {
       window.location.reload()
     }
     const details = Object.values(data?.errors ?? {}).join(', ')
-    throw new Error(details || data?.message || `Request failed (${response.status})`)
+    const error = new Error(details || data?.message || `Request failed (${response.status})`)
+    error.status = response.status
+    throw error
   }
   return data
 }

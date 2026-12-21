@@ -3,12 +3,14 @@ package com.shashank.expense_splitter.exception;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.shashank.expense_splitter.dto.ErrorResponse;
 
@@ -28,6 +30,12 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleUnreadableRequest(HttpMessageNotReadableException ex) {
         return new ErrorResponse(400, "The request is missing or has an invalid value", Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleWrongParameter(MethodArgumentTypeMismatchException ex) {
+        return new ErrorResponse(400, "Invalid value for " + ex.getName(), Map.of());
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
@@ -75,6 +83,30 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ExpenseAccessException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse handleExpenseAccess(ExpenseAccessException ex) {
+        return new ErrorResponse(403, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler({ExpenseChangedException.class, OptimisticLockingFailureException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleExpenseChanged(RuntimeException ex) {
+        return new ErrorResponse(409, ExpenseChangedException.MESSAGE, Map.of());
+    }
+
+    @ExceptionHandler(InvalidSettlementException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidSettlement(InvalidSettlementException ex) {
+        return new ErrorResponse(400, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(SettlementNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleSettlementNotFound(SettlementNotFoundException ex) {
+        return new ErrorResponse(404, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(SettlementAccessException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse handleSettlementAccess(SettlementAccessException ex) {
         return new ErrorResponse(403, ex.getMessage(), Map.of());
     }
 

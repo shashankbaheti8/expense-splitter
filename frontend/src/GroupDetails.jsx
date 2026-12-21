@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import Balances from './Balances.jsx'
 import Expenses from './Expenses.jsx'
 
 export default function GroupDetails({ groupId, onBack }) {
   const [group, setGroup] = useState(null)
+  const [me, setMe] = useState(null)
+  const [expenseChanges, setExpenseChanges] = useState(0)
   const [error, setError] = useState('')
 
   async function run(action) {
@@ -15,7 +18,12 @@ export default function GroupDetails({ groupId, onBack }) {
     }
   }
 
-  const load = () => run(async () => setGroup(await api(`/groups/${groupId}`)))
+  const load = () => run(async () => {
+    setMe(await api('/users/me'))
+    setGroup(await api(`/groups/${groupId}`))
+  })
+
+  const memberKey = group?.members.map((m) => m.userId).join()
 
   useEffect(() => { load() }, [groupId])
 
@@ -65,7 +73,10 @@ export default function GroupDetails({ groupId, onBack }) {
           </form>
           </section>
 
-          <Expenses key={group.members.map((m) => m.userId).join()} groupId={groupId} members={group.members} />
+          <Balances key={`balances-${memberKey}`} groupId={groupId} members={group.members} me={me} refresh={expenseChanges} />
+
+          <Expenses key={`expenses-${memberKey}`} groupId={groupId} members={group.members}
+                    onChange={() => setExpenseChanges((n) => n + 1)} />
 
           <section className="card">
           <h2>Group settings</h2>

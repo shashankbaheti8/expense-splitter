@@ -29,5 +29,7 @@ public record ExpenseRequest(
         LocalDate expenseDate,
 
         @NotEmpty(message = "Choose at least one participant")
-        List<@NotNull @Valid ParticipantRequest> participants) {
+        List<@NotNull @Valid ParticipantRequest> participants,
+
+        Long version) {
 }

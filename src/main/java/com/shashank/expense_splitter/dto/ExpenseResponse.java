@@ -8,5 +8,5 @@ import com.shashank.expense_splitter.entity.SplitType;
 
 public record ExpenseResponse(Long id, String description, BigDecimal amount, Long paidById,
                               String paidByName, SplitType splitType, LocalDate expenseDate,
-                              boolean canEdit, List<SplitResponse> splits) {
+                              boolean canEdit, Long version, List<SplitResponse> splits) {
 }

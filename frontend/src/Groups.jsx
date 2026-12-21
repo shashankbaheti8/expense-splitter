@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { signedMoney } from './money.js'
 
 export default function Groups({ onOpen }) {
   const [me, setMe] = useState(null)
   const [groups, setGroups] = useState([])
+  const [overall, setOverall] = useState(null)
   const [error, setError] = useState('')
 
   async function load() {
     try {
       setMe(await api('/users/me'))
       setGroups(await api('/groups'))
+      setOverall(await api('/users/me/balance'))
     } catch (e) {
       setError(e.message)
     }
@@ -30,6 +33,8 @@ export default function Groups({ onOpen }) {
     }
   }
 
+  const balanceOf = (groupId) => overall?.groups.find((g) => g.groupId === groupId)?.balance
+
   return (
     <>
       <section className="card">
@@ -43,11 +48,14 @@ export default function Groups({ onOpen }) {
 
       <section className="card">
       <h2>Your groups</h2>
+      {overall && <p>Your total balance: <strong>{signedMoney(overall.total)}</strong></p>}
       {groups.length === 0 && <p className="muted">No groups yet. Create your first one below.</p>}
       <ul className="list">
         {groups.map((g) => (
           <li key={g.id}>
-            <span>{g.name}<span className="badge">{g.myRole}</span></span>
+            <span>{g.name}<span className="badge">{g.myRole}</span>
+              {balanceOf(g.id) !== undefined && <span className="muted"> {signedMoney(balanceOf(g.id))}</span>}
+            </span>
             <button className="secondary" onClick={() => onOpen(g.id)}>Open</button>
           </li>
         ))}

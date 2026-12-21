@@ -36,3 +36,12 @@ select { font: inherit; padding: .45rem; border-radius: 6px; border: 1px solid #
 .list.full { width: 100%; }
 .list input[type=checkbox] { flex: none; }
 input.value { flex: none; width: 8rem; }
+
+h3 { font-size: 1rem; margin: 1rem 0 .25rem; }
+.positive { color: #15803d; }
+.negative { color: #b00020; }
+input.wide { flex: 1 0 100%; }
+.pages { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=date] { flex: none; }
+input[type=number] { min-width: 8rem; }

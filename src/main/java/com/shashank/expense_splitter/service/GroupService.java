@@ -32,6 +32,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository memberRepository;
     private final UserRepository userRepository;
+    private final BalanceService balanceService;
 
     public GroupResponse create(Long userId, GroupNameRequest request) {
         User creator = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
@@ -84,6 +85,9 @@ public class GroupService {
         if (target.getRole() == GroupRole.ADMIN
                 && memberRepository.countByGroupIdAndRole(groupId, GroupRole.ADMIN) == 1) {
             throw new GroupRuleException("A group needs at least one admin");
+        }
+        if (balanceService.balanceOf(groupId, memberUserId).signum() != 0) {
+            throw new GroupRuleException("Settle up first: this member's balance must be 0 before leaving the group");
         }
         memberRepository.delete(target);
     }

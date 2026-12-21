@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +35,7 @@ class GroupServiceTest {
     @Mock GroupRepository groupRepository;
     @Mock GroupMemberRepository memberRepository;
     @Mock UserRepository userRepository;
+    @Mock BalanceService balanceService;
     @InjectMocks GroupService groupService;
 
     private Group group;
@@ -70,9 +72,20 @@ class GroupServiceTest {
     void memberCanLeave() {
         when(memberRepository.findByGroupIdAndUserId(10L, 2L)).thenReturn(Optional.of(member));
 
+        when(balanceService.balanceOf(10L, 2L)).thenReturn(new BigDecimal("0.00"));
+
         groupService.removeMember(2L, 10L, 2L);
 
         verify(memberRepository).delete(member);
+    }
+
+    @Test
+    void memberWhoOwesMoneyCannotLeave() {
+        when(memberRepository.findByGroupIdAndUserId(10L, 2L)).thenReturn(Optional.of(member));
+        when(balanceService.balanceOf(10L, 2L)).thenReturn(new BigDecimal("-50.00"));
+
+        assertThrows(GroupRuleException.class, () -> groupService.removeMember(2L, 10L, 2L));
+        verify(memberRepository, never()).delete(any());
     }
 
     @Test

@@ -1,12 +1,13 @@
 package com.shashank.expense_splitter.controller;
 
-import java.util.List;
+import java.time.LocalDate;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import com.shashank.expense_splitter.dto.ExpensePageResponse;
 import com.shashank.expense_splitter.dto.ExpenseRequest;
 import com.shashank.expense_splitter.dto.ExpenseResponse;
 import com.shashank.expense_splitter.service.ExpenseService;
@@ -29,8 +30,13 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public List<ExpenseResponse> list(@AuthenticationPrincipal Jwt jwt, @PathVariable Long groupId) {
-        return expenseService.list(userId(jwt), groupId);
+    public ExpensePageResponse search(@AuthenticationPrincipal Jwt jwt, @PathVariable Long groupId,
+                                      @RequestParam(required = false) String search,
+                                      @RequestParam(required = false) LocalDate from,
+                                      @RequestParam(required = false) LocalDate to,
+                                      @RequestParam(required = false) Long memberId,
+                                      @RequestParam(defaultValue = "0") int page) {
+        return expenseService.search(userId(jwt), groupId, search, from, to, memberId, page);
     }
 
     @GetMapping("/{expenseId}")
